@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora UFRN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080A10;
+      --sur:      #0E1016;
+      --sur2:     #161923;
+      --bd:       #20253A;
+      --bd2:      #2C3350;
+      --text:     #E6E9F4;
+      --muted:    #525872;
+      --dim:      #8891AA;
+      --blue:     #5D8EFF;
+      --blue-a:   rgba(93,142,255,.12);
+      --blue-b:   rgba(93,142,255,.25);
+      --green:    #2ECC87;
+      --green-a:  rgba(46,204,135,.11);
+      --green-b:  rgba(46,204,135,.28);
+      --amber:    #F4A72A;
+      --amber-a:  rgba(244,167,42,.11);
+      --amber-b:  rgba(244,167,42,.28);
+      --red:      #F26060;
+      --red-a:    rgba(242,96,96,.11);
+      --red-b:    rgba(242,96,96,.28);
+      --r:        13px;
+      --r2:       8px;
+      --font:     'Plus Jakarta Sans', sans-serif;
+      --mono:     'Space Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 60px;
+    }
+
+    .wrap { width: 100%; max-width: 440px; }
+
+    /* HEADER */
+    header { text-align: center; padding: 8px 0 28px; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-a); border: 1px solid var(--blue-b);
+      border-radius: 100px; padding: 5px 13px;
+      font-size: 11px; font-weight: 700; color: var(--blue);
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: var(--font);
+      font-size: 32px; font-weight: 800; line-height: 1.15;
+      letter-spacing: -.025em; margin-bottom: 8px;
+    }
+
+    .sub { font-size: 13px; color: var(--muted); }
+
+    /* CARD */
+    .card {
+      background: var(--sur); border: 1px solid var(--bd);
+      border-radius: var(--r); padding: 18px 18px 20px; margin-bottom: 10px;
+    }
+
+    .card-lbl {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--muted); margin-bottom: 14px;
+    }
+
+    /* GRADE INPUTS */
+    .grades-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+    .g-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .g-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--muted); }
+
+    input[type=number] {
+      background: var(--sur2); border: 1.5px solid var(--bd2);
+      border-radius: var(--r2); color: var(--text);
+      font-family: var(--mono); font-size: 26px; font-weight: 700;
+      text-align: center; padding: 14px 6px; width: 100%; outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number]:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-a); background: #111827;
+    }
+    input[type=number].filled { border-color: var(--blue-b); }
+
+    /* RECOVERY */
+    .rec-row { display: flex; gap: 14px; align-items: flex-start; }
+    .rec-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; width: 90px; }
+    .rec-col input { font-size: 28px; }
+    .rec-hint { font-size: 13px; color: var(--dim); line-height: 1.6; padding-top: 4px; }
+    .rec-hint strong { color: var(--text); font-weight: 600; }
+    .rec-hint .hn { font-family: var(--mono); font-weight: 700; }
+
+    /* HIDDEN */
+    .hcard { display: none; }
+    .hcard.show { display: block; animation: fadeUp .2s ease both; }
+
+    /* RESULT - STATUS ROW */
+    .status-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 13px; border-radius: 100px;
+      font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em; white-space: nowrap;
+      flex-shrink: 0; margin-top: 6px;
+    }
+    .badge.apr  { background: var(--green-a); color: var(--green); border: 1px solid var(--green-b); }
+    .badge.aprn { background: var(--green-a); color: var(--green); border: 1px solid var(--green-b); }
+    .badge.rep  { background: var(--red-a);   color: var(--red);   border: 1px solid var(--red-b); }
+    .badge.repn { background: var(--red-a);   color: var(--red);   border: 1px solid var(--red-b); }
+    .badge.rec  { background: var(--amber-a); color: var(--amber); border: 1px solid var(--amber-b); }
+
+    .avg-micro {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--muted); margin-bottom: 4px;
+    }
+    .avg-num {
+      font-family: var(--mono); font-size: 64px; font-weight: 700;
+      line-height: 1; letter-spacing: -.02em;
+    }
+    .avg-orig { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+
+    /* BAR */
+    .bar-wrap {
+      background: var(--sur2); border-radius: 100px;
+      height: 6px; margin-bottom: 5px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 100px;
+      transition: width .4s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red   { background: var(--red); }
+    .bar-ticks {
+      display: flex; justify-content: space-between;
+      font-size: 10.5px; color: var(--muted); margin-bottom: 16px;
+    }
+    .bar-ticks .t5 { color: var(--amber); }
+    .bar-ticks .t6 { color: var(--green); }
+
+    /* PILLS */
+    .pills { display: flex; gap: 7px; margin-bottom: 16px; }
+    .pill {
+      flex: 1; background: var(--sur2); border: 1px solid var(--bd2);
+      border-radius: 8px; padding: 9px 4px; text-align: center;
+    }
+    .pill.replaced { border-color: var(--amber-b); background: rgba(244,167,42,.05); }
+    .pill.nr-p     { border-color: var(--blue-b);  background: rgba(93,142,255,.06); }
+    .pill .p-lbl {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin-bottom: 5px;
+    }
+    .pill.replaced .p-lbl { color: var(--amber); }
+    .pill.nr-p .p-lbl     { color: var(--blue); }
+    .pill .p-val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+
+    /* VERDICT BOX */
+    .verdict {
+      border-radius: var(--r2); padding: 14px 16px; line-height: 1.65;
+      font-size: 14px; font-weight: 500;
+    }
+    .verdict.green { background: var(--green-a); border: 1px solid var(--green-b); color: #a0f0cc; }
+    .verdict.red   { background: var(--red-a);   border: 1px solid var(--red-b);   color: #f9b0b0; }
+    .verdict.amber { background: var(--amber-a); border: 1px solid var(--amber-b); color: #f9cf8c; }
+    .verdict strong { color: #fff; font-weight: 700; }
+    .verdict .vm { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+
+    /* TABLE */
+    .div { height: 1px; background: var(--bd); margin: 16px 0; }
+    .sec-lbl {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--muted); margin-bottom: 12px;
+    }
+    .prow {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--bd); gap: 12px;
+    }
+    .prow:last-child { border-bottom: none; }
+    .prow-lbl { font-size: 13px; color: var(--dim); line-height: 1.4; }
+    .prow-val {
+      font-family: var(--mono); font-size: 15px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .prow-val.good { color: var(--green); }
+    .prow-val.ok   { color: var(--blue); }
+    .prow-val.warn { color: var(--amber); }
+    .prow-val.bad  { color: var(--red); }
+    .prow-val.none { color: var(--muted); font-size: 12px; font-family: var(--font); }
+    .prow-val.any  { color: var(--green); font-size: 12px; font-family: var(--font); }
+    .sub-prow .prow-lbl { padding-left: 14px; font-size: 12px; color: var(--muted); }
+    .sub-prow .prow-val { font-size: 13px; }
+
+    /* PREDICTIONS */
+    .pred-intro { font-size: 13px; color: var(--muted); margin-bottom: 13px; line-height: 1.55; }
+    .pred-intro strong { color: var(--text); }
+
+    /* CLEAR */
+    .btn-clear {
+      width: 100%; margin-top: 3px; padding: 13px;
+      background: transparent; border: 1px solid var(--bd);
+      border-radius: var(--r2); color: var(--muted);
+      font-family: var(--font); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    .btn-clear:hover { background: var(--sur2); color: var(--dim); border-color: var(--bd2); }
+    .btn-clear:active { transform: scale(.98); }
+
+    footer {
+      text-align: center; margin-top: 30px;
+      font-size: 11.5px; color: var(--muted); line-height: 1.8;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="chip">⬡ UFRN</div>
+    <h1>Calculadora<br>de Notas</h1>
+    <p class="sub">Sistema de avaliação da UFRN — atualização em tempo real</p>
+  </header>
+
+  <div class="card">
+    <div class="card-lbl">Notas do semestre</div>
+    <div class="grades-row">
+      <div class="g-wrap">
+        <div class="g-tag">N1</div>
+        <input type="number" id="n1" min="0" max="10" step="0.1" placeholder="—" oninput="calc()">
+      </div>
+      <div class="g-wrap">
+        <div class="g-tag">N2</div>
+        <input type="number" id="n2" min="0" max="10" step="0.1" placeholder="—" oninput="calc()">
+      </div>
+      <div class="g-wrap">
+        <div class="g-tag">N3</div>
+        <input type="number" id="n3" min="0" max="10" step="0.1" placeholder="—" oninput="calc()">
+      </div>
+    </div>
+  </div>
+
+  <!-- recCard: visível sempre que avg fica em 5.0–5.9, independente de NR -->
+  <div class="card hcard" id="recCard">
+    <div class="card-lbl">Recuperação / Reposição</div>
+    <div class="rec-row">
+      <div class="rec-col">
+        <div class="g-tag">NR</div>
+        <input type="number" id="nr" min="0" max="10" step="0.1" placeholder="—" oninput="calc()">
+      </div>
+      <p class="rec-hint" id="recHint">
+        A NR substitui a <strong>menor nota</strong> do semestre.
+      </p>
+    </div>
+  </div>
+
+  <div class="card hcard" id="predCard">
+    <div class="card-lbl">O que você precisa</div>
+    <div id="predBody"></div>
+  </div>
+
+  <div class="card hcard" id="resCard">
+    <div id="resBody"></div>
+  </div>
+
+  <button class="btn-clear" onclick="clearAll()">Limpar tudo</button>
+
+  <footer>
+    Calculadora não oficial · Sempre confira no SIGAA<br>
+    APR ≥ 6,0 &nbsp;·&nbsp; REC 5,0–5,9 &nbsp;·&nbsp; REP &lt; 5,0
+  </footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function gv(id) {
+    const v = parseFloat($(id).value);
+    return isNaN(v) ? null : Math.min(10, Math.max(0, v));
+  }
+
+  function f(n) {
+    return n == null ? '—' : n.toFixed(1).replace('.', ',');
+  }
+
+  function show(id) { $(id).classList.add('show'); }
+  function hide(id) { $(id).classList.remove('show'); }
+
+  function colorOf(need) {
+    if (need == null || need > 10) return 'bad';
+    if (need <= 0)  return 'any';
+    if (need >= 8)  return 'warn';
+    if (need >= 4)  return 'ok';
+    return 'good';
+  }
+
+  function valLabel(need) {
+    if (need == null || need > 10)
+      return `<span class="prow-val bad">impossível ✕</span>`;
+    if (need <= 0)
+      return `<span class="prow-val any">qualquer nota</span>`;
+    return `<span class="prow-val ${colorOf(need)}">${f(need)}</span>`;
+  }
+
+  function nrNeeds(n1, n2, n3) {
+    const s = [n1,n2,n3].sort((a,b)=>b-a);
+    const sumAB = s[0]+s[1];
+    const minAB = s[1];
+    const nrAPR  = 18 - sumAB;
+    const nrAvg5 = 15 - sumAB;
+    const aprnOk = minAB > 3;
+    return {
+      nrAPR, aprOk: nrAPR <= 10,
+      nrAPRN: aprnOk ? Math.max(nrAvg5, 3.01) : null,
+      aprnOk, lowest: s[2]
+    };
+  }
+
+  function calc() {
+    ['n1','n2','n3','nr'].forEach(id => {
+      $(id).classList.toggle('filled', $(id).value !== '');
+    });
+
+    const n1=gv('n1'), n2=gv('n2'), n3=gv('n3'), nr=gv('nr');
+    const h1=n1!=null, h2=n2!=null, h3=n3!=null, hn=nr!=null;
+    const count = [h1,h2,h3].filter(Boolean).length;
+
+    hide('recCard'); hide('predCard'); hide('resCard');
+
+    if (count === 0) return;
+
+    if (count === 3) {
+      const avg = (n1+n2+n3)/3;
+
+      if (avg >= 6.0) {
+        renderResult({ status:'APR', avg, grades:[n1,n2,n3] });
+      } else if (avg < 5.0) {
+        renderResult({ status:'REP', avg, grades:[n1,n2,n3] });
+      } else {
+        // REC range — sempre mostra o card da NR para edição contínua
+        show('recCard');
+        updateRecHint(n1, n2, n3);
+
+        if (hn) {
+          const grades = [n1,n2,n3];
+          const minIdx = grades.indexOf(Math.min(...grades));
+          const ng = [...grades]; ng[minIdx] = nr;
+          const newAvg  = (ng[0]+ng[1]+ng[2])/3;
+          const notaMin = Math.min(...ng);
+          let status;
+          if      (newAvg >= 6.0)                   status = 'APR';
+          else if (newAvg >= 5.0 && notaMin > 3.0)  status = 'APRN';
+          else if (newAvg >= 5.0 && notaMin <= 3.0) status = 'REPN';
+          else                                       status = 'REP';
+          renderResult({ status, avg, newAvg, notaMin, grades, nr, minIdx });
+        } else {
+          renderResult({ status:'REC', avg, grades:[n1,n2,n3] });
+        }
+      }
+    } else {
+      renderPredictions(n1, n2, n3, h1, h2, h3);
+    }
+  }
+
+  function updateRecHint(n1, n2, n3) {
+    const info = nrNeeds(n1, n2, n3);
+    let html = `A NR substitui a menor nota <strong>(${f(info.lowest)})</strong>. `;
+    if (info.aprOk)
+      html += `Para aprovação direta: <strong><span class="hn">${f(info.nrAPR)}</span></strong> ou mais.`;
+    else if (info.aprnOk)
+      html += `Aprovação direta impossível. Para APRN: <strong><span class="hn">${f(info.nrAPRN)}</span></strong> ou mais.`;
+    else
+      html += `Com essas notas <strong>não é possível ser aprovado</strong> na recuperação.`;
+    $('recHint').innerHTML = html;
+  }
+
+  function renderResult({ status, avg, newAvg, notaMin, grades, nr, minIdx }) {
+    show('resCard');
+
+    const LABELS = {
+      APR:'Aprovado', APRN:'Aprovado — nota mín.',
+      REP:'Reprovado', REPN:'Reprovado — nota mín.', REC:'Recuperação'
+    };
+    const ICONS  = { APR:'✓', APRN:'✓', REP:'✗', REPN:'✗', REC:'↺' };
+    const BCLS   = { APR:'apr', APRN:'aprn', REP:'rep', REPN:'repn', REC:'rec' };
+
+    const dispAvg  = newAvg != null ? newAvg : avg;
+    const avgColor = dispAvg>=6 ? 'var(--green)' : dispAvg>=5 ? 'var(--amber)' : 'var(--red)';
+    const barCls   = dispAvg>=6 ? 'green' : dispAvg>=5 ? 'amber' : 'red';
+    const barPct   = Math.min(100, dispAvg/10*100);
+
+    let html = '';
+
+    // Status row: big avg + badge
+    html += `
+      <div class="status-row">
+        <div>
+          <div class="avg-micro">${newAvg!=null ? 'Média pós-recuperação' : 'Média final'}</div>
+          <div class="avg-num" style="color:${avgColor}">${f(dispAvg)}</div>
+          ${newAvg!=null ? `<div class="avg-orig">Média original: ${f(avg)}</div>` : ''}
+        </div>
+        <span class="badge ${BCLS[status]}">${ICONS[status]} ${LABELS[status]}</span>
+      </div>`;
+
+    // Bar
+    html += `
+      <div class="bar-wrap">
+        <div class="bar-fill ${barCls}" style="width:${barPct}%"></div>
+      </div>
+      <div class="bar-ticks">
+        <span>0</span><span class="t5">5,0</span><span class="t6">6,0</span><span>10</span>
+      </div>`;
+
+    // Pills
+    if (grades) {
+      html += `<div class="pills">`;
+      ['N1','N2','N3'].forEach((lbl,i) => {
+        const isRep = minIdx!=null && i===minIdx;
+        const col = grades[i]<3?'var(--red)':grades[i]<5?'var(--amber)':'var(--text)';
+        html += `<div class="pill ${isRep?'replaced':''}">
+          <div class="p-lbl">${lbl}${isRep?' →NR':''}</div>
+          <div class="p-val" style="color:${col}">${f(grades[i])}</div>
+        </div>`;
+      });
+      if (nr!=null) {
+        html += `<div class="pill nr-p">
+          <div class="p-lbl">NR</div>
+          <div class="p-val" style="color:var(--blue)">${f(nr)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+
+    // Verdict box
+    const vcls = (status==='APR'||status==='APRN')?'green':status==='REC'?'amber':'red';
+    let vtxt = '';
+    if      (status==='APR')       vtxt = `🎉 <strong>Aprovado por média!</strong> Você atingiu média ≥ 6,0.`;
+    else if (status==='APRN')      vtxt = `🎉 <strong>Aprovado por nota mínima.</strong> Média entre 5,0–6,0 com nota mínima de <span class="vm">${f(notaMin)}</span> — acima de 3,0 ✓`;
+    else if (status==='REP'&&avg<5) vtxt = `❌ <strong>Reprovado por média.</strong> Média abaixo de 5,0 — sem direito à recuperação.`;
+    else if (status==='REP')        vtxt = `❌ <strong>Reprovado.</strong> A NR não foi suficiente — média final abaixo de 5,0.`;
+    else if (status==='REPN')       vtxt = `❌ <strong>Reprovado por nota mínima.</strong> Média de <span class="vm">${f(newAvg)}</span>, mas nota mínima foi <span class="vm">${f(notaMin)}</span> — abaixo de 3,0.`;
+    else if (status==='REC')        vtxt = `↺ <strong>Você vai para recuperação.</strong> Preencha a NR acima para ver o resultado final.`;
+
+    html += `<div class="verdict ${vcls}">${vtxt}</div>`;
+
+    // NR needs table (only when REC with no NR)
+    if (status==='REC' && grades) {
+      const info = nrNeeds(grades[0], grades[1], grades[2]);
+      html += `<div class="div"></div>`;
+      html += `<div class="sec-lbl">O que você precisa na NR</div>`;
+      html += `<div class="prow">
+        <span class="prow-lbl">Aprovação direta — média ≥ 6,0</span>
+        ${valLabel(info.aprOk ? info.nrAPR : null)}
+      </div>`;
+      if (info.aprnOk) {
+        html += `<div class="prow">
+          <span class="prow-lbl">APRN — média 5,0–6,0, nota mín. &gt; 3,0</span>
+          ${valLabel(info.nrAPRN)}
+        </div>`;
+      } else {
+        html += `<div class="prow">
+          <span class="prow-lbl">APRN</span>
+          <span class="prow-val none">inviável — outra nota ≤ 3,0</span>
+        </div>`;
+      }
+    }
+
+    $('resBody').innerHTML = html;
+  }
+
+  function renderPredictions(n1, n2, n3, h1, h2, h3) {
+    show('predCard');
+
+    const vals  = [h1?n1:null, h2?n2:null, h3?n3:null];
+    const lbls  = ['N1','N2','N3'];
+    const pres  = vals.filter(v=>v!=null);
+    const presL = lbls.filter((_,i)=>[h1,h2,h3][i]);
+    const miss  = lbls.filter((_,i)=>![h1,h2,h3][i]);
+    const sum   = pres.reduce((a,b)=>a+b,0);
+    const cnt   = pres.length;
+    const entStr = presL.map((l,i)=>`${l}=${f(pres[i])}`).join(', ');
+
+    let html = '';
+
+    if (cnt===2) {
+      const m=miss[0], needAPR=18-sum, needREC=15-sum;
+      const projMax=(sum+10)/3;
+      const projCol=projMax>=6?'var(--green)':projMax>=5?'var(--amber)':'var(--red)';
+      html += `<p class="pred-intro">Com <strong>${entStr}</strong>, você precisa na <strong>${m}</strong>:</p>`;
+      html += `<div class="prow"><span class="prow-lbl">Aprovação direta — média ≥ 6,0</span>${valLabel(needAPR>10?null:needAPR)}</div>`;
+      html += `<div class="prow"><span class="prow-lbl">Ao menos recuperação — média ≥ 5,0</span>${valLabel(needREC>10?null:needREC)}</div>`;
+      html += `<div class="div"></div>`;
+      html += `<div style="font-size:12.5px;color:var(--muted)">Melhor caso (${m}=10,0): <span style="font-family:var(--mono);font-weight:700;color:${projCol}">${f(projMax)}</span></div>`;
+
+    } else if (cnt===1) {
+      const m2=miss.join(' e '), needSumAPR=18-sum, needSumREC=15-sum;
+      const eqAPR=needSumAPR/2, eqREC=needSumREC/2;
+      html += `<p class="pred-intro">Com <strong>${entStr}</strong>, você precisa somar nas <strong>${m2}</strong>:</p>`;
+      html += `<div class="prow"><span class="prow-lbl">Aprovação direta — soma ${m2}</span>${valLabel(needSumAPR>20?null:needSumAPR)}</div>`;
+      if (needSumAPR>0 && needSumAPR<=20) {
+        html += `<div class="prow sub-prow"><span class="prow-lbl">↳ com notas iguais</span>${valLabel(eqAPR>10?null:eqAPR)}</div>`;
+      }
+      html += `<div class="prow"><span class="prow-lbl">Ao menos recuperação — soma ${m2}</span>${valLabel(needSumREC>20?null:needSumREC)}</div>`;
+      if (needSumREC>0 && needSumREC<=20) {
+        html += `<div class="prow sub-prow"><span class="prow-lbl">↳ com notas iguais</span>${valLabel(eqREC>10?null:eqREC)}</div>`;
+      }
+    }
+
+    $('predBody').innerHTML = html;
+  }
+
+  function clearAll() {
+    ['n1','n2','n3','nr'].forEach(id => {
+      $(id).value=''; $(id).classList.remove('filled');
+    });
+    hide('recCard'); hide('predCard'); hide('resCard');
+  }
+</script>
+</body>
+</html>
